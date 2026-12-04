@@ -1,0 +1,7 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  X-Robots-Tag: all
+  Link: <https://imagetopdf.touhidur.bd/llms.txt>; rel="alternate"; type="text/plain"; title="LLM summary"
+  Link: <https://imagetopdf.touhidur.bd/llms-full.txt>; rel="alternate"; type="text/plain"; title="LLM full context"

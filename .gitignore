@@ -1,7 +1,7 @@
 node_modules/
 
 # dist
-public/
+dist/
 
 # non bun lockfiles
 yarn.lock

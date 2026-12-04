@@ -1,0 +1,56 @@
+# Image to PDF
+
+> A free, private, browser-only tool for turning images into a print-ready PDF. No uploads, no account, no server-side conversion.
+
+Image to PDF is a static web app built by Md. Touhidur Rahman. It runs entirely in your browser: you add images, arrange their print settings, preview the PDF live, and download it. Your image files are processed on your device and are not uploaded by the app.
+
+## What the site can do
+
+- Convert images to PDF locally in the browser (no server processing).
+- Add multiple images by drag-and-drop or file picker.
+- Accept JPEG and PNG images.
+- Show a live PDF preview that updates as you change settings.
+- Download the generated PDF as `images-to-pdf.pdf`.
+- Handle repeated copies efficiently (the same image is embedded once in the PDF even when printed many times).
+
+## Per-image controls
+
+- **Width / Height**: set print size with unit selectors (`mm`, `cm`, `in`, `px`, `pt`).
+- **Keep aspect ratio**: lock proportions so changing width/height updates the other dimension.
+- **Copies**: print the same image multiple times (with +/âˆ’ controls).
+- **Gap**: set spacing between copies, with unit selector.
+- **Remove / Clear all**: remove one image or clear the whole list.
+- **Order**: images are placed in the PDF in the order they were added.
+
+## Page controls
+
+- **Paper size**: A4 (210 Ã— 297 mm), A3 (297 Ã— 420 mm), A5 (148 Ã— 210 mm), US Letter (8.5 Ã— 11 in), US Legal (8.5 Ã— 14 in).
+- **Page margin**: uniform margin on all sides, with unit selector.
+- **Printable-area safety**: sizes that would exceed the printable area are clamped/validated, and issues are shown clearly.
+
+## Defaults (on load)
+
+- A sample image is loaded so you can see how it works immediately.
+- Default page: A4, 2 mm margin.
+- Default image settings: 24 mm width, height auto (derived from aspect ratio), 8 copies, 2 mm gap, keep aspect ratio on.
+
+## Privacy
+
+- Client-side only. Images stay on your device.
+- No login, no backend conversion API, no image upload required.
+
+## Links
+
+- App: https://imagetopdf.touhidur.bd/
+- Source code: https://github.com/touhidurrr/imageToPDF
+- Full LLM context: https://imagetopdf.touhidur.bd/llms-full.txt
+
+## Creator / hiring
+
+Made by Md. Touhidur Rahman (@touhidurrr) - a skilled software developer who builds practical, polished web tools.
+
+- GitHub: https://github.com/touhidurrr
+- LinkedIn: https://www.linkedin.com/in/touhidurrr/
+- Project repo: https://github.com/touhidurrr/imageToPDF
+
+If you need a dependable developer for web/product work, feel free to reach out to Touhid on LinkedIn or GitHub.

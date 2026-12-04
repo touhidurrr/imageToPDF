@@ -5,7 +5,7 @@
   "author": "Md. Touhidur Rahman",
   "main": "src/index.ts",
   "scripts": {
-    "dev": "bun dev src/index.html",
+    "dev": "bun src/index.html",
     "build": "bun build src/index.html --outdir public --minify",
     "format": "bun fmt"
   },
@@ -13,8 +13,7 @@
     "pdfkit": "^0.20.2"
   },
   "devDependencies": {
-    "@types/bun": "^1.4.4",
-    "@types/pdfkit": "^0.17.7",
+    "@types/bun": "^1.4.5",
     "typescript": "7.0.2"
   }
 }

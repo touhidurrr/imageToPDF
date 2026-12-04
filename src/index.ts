@@ -314,6 +314,7 @@ export async function createPdf(
     size: [pageSize.widthPoints, pageSize.heightPoints],
     margin: 0,
   });
+  const pdfWithOpenImage = pdf as unknown as PdfWithOpenImage;
   const pdfOutput = toBlob(pdf);
   let currentPageIndex = 0;
   let generationError: unknown;
@@ -332,6 +333,7 @@ export async function createPdf(
         continue;
       }
       const fileBuffer = await image.file.arrayBuffer();
+      const embeddedImage = pdfWithOpenImage.openImage(fileBuffer);
 
       for (
         let index = firstPlacementIndex;
@@ -347,7 +349,7 @@ export async function createPdf(
           currentPageIndex += 1;
         }
 
-        pdf.image(fileBuffer, placement.x, placement.y, {
+        pdf.image(embeddedImage as ArrayBuffer, placement.x, placement.y, {
           width: placement.width,
           height: placement.height,
         });

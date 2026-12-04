@@ -76,9 +76,7 @@ function ImageCard({
 }) {
   const issues = getImageIssues(image, pageSize, marginPoints);
   const labelId = `image-name-${image.id}`;
-  const copiesInvalid = issues.some((issue) =>
-    issue.startsWith("Copy count"),
-  );
+  const copiesInvalid = issues.some((issue) => issue.startsWith("Copy count"));
 
   function stepCopies(delta: number) {
     const current = Number(image.copies);
@@ -196,13 +194,13 @@ function ImageCard({
                   onChange={(event) =>
                     onUpdate(image.id, "copies", event.currentTarget.value)
                   }
-                  className="min-w-0 flex-1 bg-transparent px-2 text-xs text-zinc-100 outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none max-sm:text-base"
+                  className="min-w-0 flex-1 [appearance:textfield] bg-transparent px-2 text-xs text-zinc-100 outline-none max-sm:text-base [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                 />
                 <button
                   type="button"
                   aria-label="Decrease copies"
                   onClick={() => stepCopies(-1)}
-                  className="flex w-8 shrink-0 items-center justify-center border-l border-zinc-700 bg-zinc-800 text-zinc-400 transition hover:bg-zinc-700 hover:text-zinc-100 active:bg-zinc-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400"
+                  className="flex w-8 shrink-0 items-center justify-center border-l border-zinc-700 bg-zinc-800 text-zinc-400 transition hover:bg-zinc-700 hover:text-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400 active:bg-zinc-600"
                 >
                   <TbMinus aria-hidden="true" className="h-3.5 w-3.5" />
                 </button>
@@ -210,7 +208,7 @@ function ImageCard({
                   type="button"
                   aria-label="Increase copies"
                   onClick={() => stepCopies(1)}
-                  className="flex w-8 shrink-0 items-center justify-center border-l border-zinc-700 bg-zinc-800 text-zinc-400 transition hover:bg-zinc-700 hover:text-zinc-100 active:bg-zinc-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400"
+                  className="flex w-8 shrink-0 items-center justify-center border-l border-zinc-700 bg-zinc-800 text-zinc-400 transition hover:bg-zinc-700 hover:text-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400 active:bg-zinc-600"
                 >
                   <TbPlus aria-hidden="true" className="h-3.5 w-3.5" />
                 </button>

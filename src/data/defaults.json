@@ -1,0 +1,14 @@
+{
+  "page": {
+    "size": "a4",
+    "margin": { "unit": "mm", "value": 2 }
+  },
+  "image": {
+    "width": { "unit": "mm", "value": 24 },
+    "height": { "unit": "mm" },
+    "copies": 8,
+    "gap": { "unit": "mm", "value": 2 },
+    "keepAspectRatio": true
+  },
+  "sampleImage": "https://s15.gifyu.com/images/bgMVl.jpg"
+}

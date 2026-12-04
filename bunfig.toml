@@ -1,9 +1,14 @@
 [run]
 bun = true
 
+[serve.static]
+plugins = ["bun-plugin-tailwind"]
+
 [install]
 minimumReleaseAge = "3 days"
 
 [fmt]
 jsdoc = true
+sortImports = true
 sortPackageJson = true
+sortTailwindcss = true

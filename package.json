@@ -6,14 +6,22 @@
   "main": "src/index.ts",
   "scripts": {
     "dev": "bun src/index.html",
-    "build": "bun build src/index.html --outdir public --minify",
+    "build": "bun build.ts",
+    "lint": "bun check",
     "format": "bun fmt"
   },
   "dependencies": {
-    "pdfkit": "^0.20.2"
+    "pdfkit": "^0.20.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-icons": "^5.7.0"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",
-    "typescript": "7.0.2"
+    "@types/pdfkit": "^0.17.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "bun-plugin-tailwind": "^0.1.2",
+    "tailwindcss": "^4.3.5"
   }
 }

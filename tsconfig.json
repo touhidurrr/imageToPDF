@@ -1,16 +1,19 @@
 {
-  "include": ["src"],
   "compilerOptions": {
     "target": "ESNext",
     "lib": ["DOM", "ESNext"],
     "module": "ESNext",
-    "types": ["bun", "pdfkit"],
+    "jsx": "react-jsx",
+    "types": ["bun"],
+    "allowImportingTsExtensions": true,
     "noEmit": true,
     "moduleResolution": "Bundler",
+    "resolveJsonModule": true,
     "verbatimModuleSyntax": true,
     "forceConsistentCasingInFileNames": true,
     "noUnusedParameters": true,
     "noUnusedLocals": true,
     "skipLibCheck": true
-  }
+  },
+  "include": ["src", "build.ts"]
 }

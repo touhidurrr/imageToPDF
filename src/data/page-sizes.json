@@ -1,0 +1,32 @@
+[
+  {
+    "id": "a4",
+    "name": "A4",
+    "width": { "unit": "mm", "value": 210 },
+    "height": { "unit": "mm", "value": 297 }
+  },
+  {
+    "id": "a3",
+    "name": "A3",
+    "width": { "unit": "mm", "value": 297 },
+    "height": { "unit": "mm", "value": 420 }
+  },
+  {
+    "id": "a5",
+    "name": "A5",
+    "width": { "unit": "mm", "value": 148 },
+    "height": { "unit": "mm", "value": 210 }
+  },
+  {
+    "id": "letter",
+    "name": "US Letter",
+    "width": { "unit": "in", "value": 8.5 },
+    "height": { "unit": "in", "value": 11 }
+  },
+  {
+    "id": "legal",
+    "name": "US Legal",
+    "width": { "unit": "in", "value": 8.5 },
+    "height": { "unit": "in", "value": 14 }
+  }
+]

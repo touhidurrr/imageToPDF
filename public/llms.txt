@@ -15,7 +15,7 @@ Image to PDF is a static web app built by Md. Touhidur Rahman. It runs entirely 
 
 ## Per-image controls
 
-- **Width / Height**: set print size with unit selectors (`mm`, `cm`, `in`, `px`, `pt`).
+- **Width / Height**: set print size with unit selectors (`mm`, `cm`, `in`, `px`).
 - **Keep aspect ratio**: lock proportions so changing width/height updates the other dimension.
 - **Copies**: print the same image multiple times (with +/âˆ’ controls).
 - **Gap**: set spacing between copies, with unit selector.

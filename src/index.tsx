@@ -32,7 +32,9 @@ import {
   getAspectSize,
   getImageIssues,
   getImageNaturalSize,
+  getPrintableBounds,
   isSupportedImageType,
+  SUPPORTED_IMAGE_ACCEPT,
 } from "./index.ts";
 
 const PAGE_SIZES: PageSize[] = (pageSizes as RawPageSize[]).map(createPageSize);
@@ -294,7 +296,6 @@ function DimensionInput({
             <option value="cm">cm</option>
             <option value="in">in</option>
             <option value="px">px</option>
-            <option value="pt">pt</option>
           </select>
           <TbChevronDown
             aria-hidden="true"
@@ -321,12 +322,14 @@ function App() {
   const sampleLoadedRef = useRef(false);
   const marginPoints = dimensionInPoints(pageMargin.value, pageMargin.unit);
   const marginInvalid = !Number.isFinite(marginPoints) || marginPoints < 0;
-  const maxWidthPoints = marginInvalid
-    ? Number.POSITIVE_INFINITY
-    : pageSize.widthPoints - marginPoints * 2;
-  const maxHeightPoints = marginInvalid
-    ? Number.POSITIVE_INFINITY
-    : pageSize.heightPoints - marginPoints * 2;
+  const printableBounds = marginInvalid
+    ? {
+        widthPoints: Number.POSITIVE_INFINITY,
+        heightPoints: Number.POSITIVE_INFINITY,
+      }
+    : getPrintableBounds(pageSize, marginPoints);
+  const maxWidthPoints = printableBounds.widthPoints;
+  const maxHeightPoints = printableBounds.heightPoints;
 
   useEffect(() => {
     if (sampleLoadedRef.current) {
@@ -409,11 +412,10 @@ function App() {
   async function addFiles(files: FileList | File[]) {
     const nextImages: ImageItem[] = [];
     const nextErrors: string[] = [];
-    const safeMarginPoints = marginInvalid ? 0 : marginPoints;
-    const printable = {
-      widthPoints: pageSize.widthPoints - safeMarginPoints * 2,
-      heightPoints: pageSize.heightPoints - safeMarginPoints * 2,
-    };
+    const printable = getPrintableBounds(
+      pageSize,
+      marginInvalid ? 0 : marginPoints,
+    );
 
     for (const file of files) {
       if (!isSupportedImageType(file)) {
@@ -645,7 +647,7 @@ function App() {
               id="image-files"
               type="file"
               multiple
-              accept="image/jpeg,image/png"
+              accept={SUPPORTED_IMAGE_ACCEPT}
               onChange={handleFileChange}
               className="sr-only"
             />

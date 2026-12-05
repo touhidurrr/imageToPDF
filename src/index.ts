@@ -1,21 +1,24 @@
-// @ts-expect-error PDFKit's browser entry exports this helper without declaring it in @types/pdfkit.
-import PDFDocument, { registerStdFonts } from "pdfkit";
-import { toBlob } from "pdfkit/output";
-import Helvetica from "pdfkit/standard-fonts/Helvetica";
+import { PDFDocument } from "pdf-lib";
 
 import defaultsJson from "./data/defaults.json";
-
-registerStdFonts(Helvetica);
 
 const UNIT_TO_POINTS = {
   mm: 72 / 25.4,
   cm: 72 / 2.54,
   in: 72,
-  px: 0.75,
-  pt: 1,
+  px: 1,
 } as const;
-const SUPPORTED_IMAGE_TYPES = new Set(["image/jpeg", "image/png"]);
+
+const JPEG_MIME_TYPE = "image/jpeg";
+const PNG_MIME_TYPE = "image/png";
+const SUPPORTED_IMAGE_TYPES = new Set<string>([JPEG_MIME_TYPE, PNG_MIME_TYPE]);
+
+export const SUPPORTED_IMAGE_ACCEPT = "image/jpeg,image/png";
 const FIT_EPSILON_POINTS = 1e-6;
+
+function getFileMimeType(file: File): string {
+  return file.type.toLowerCase();
+}
 
 export type SizeUnit = keyof typeof UNIT_TO_POINTS;
 export type ImageSetting =
@@ -89,6 +92,16 @@ export interface PrintableBounds {
   heightPoints: number;
 }
 
+export function getPrintableBounds(
+  pageSize: PageSize,
+  marginPoints: number,
+): PrintableBounds {
+  return {
+    widthPoints: pageSize.widthPoints - marginPoints * 2,
+    heightPoints: pageSize.heightPoints - marginPoints * 2,
+  };
+}
+
 export interface ImagePlacement {
   image: ImageItem;
   copyIndex: number;
@@ -112,6 +125,10 @@ function roundSize(size: Size): Size {
   return { unit: size.unit, value: Number(size.value.toFixed(3)) };
 }
 
+function floorToUnit(points: number, unit: SizeUnit): number {
+  return Math.floor((points / UNIT_TO_POINTS[unit]) * 1000) / 1000;
+}
+
 export function clampSize(size: Size, maxPoints: number): Size {
   const points = dimensionInPoints(size.value, size.unit);
   if (!Number.isFinite(points) || points <= maxPoints) {
@@ -119,7 +136,7 @@ export function clampSize(size: Size, maxPoints: number): Size {
   }
   return {
     unit: size.unit,
-    value: Math.floor((maxPoints / UNIT_TO_POINTS[size.unit]) * 1000) / 1000,
+    value: floorToUnit(maxPoints, size.unit),
   };
 }
 
@@ -205,7 +222,7 @@ export function getImageLayout(
 }
 
 export function isSupportedImageType(file: File): boolean {
-  return SUPPORTED_IMAGE_TYPES.has(file.type.toLowerCase());
+  return SUPPORTED_IMAGE_TYPES.has(getFileMimeType(file));
 }
 
 export function getImageNaturalSize(file: File): Promise<NaturalImageSize> {
@@ -249,14 +266,8 @@ export function createImageItem(
     heightPoints = maxHeightPoints;
     widthPoints = heightPoints * aspectRatio;
   }
-  const width =
-    Math.floor(
-      (widthPoints / UNIT_TO_POINTS[imageDefaults.width.unit]) * 1000,
-    ) / 1000;
-  const height =
-    Math.floor(
-      (heightPoints / UNIT_TO_POINTS[imageDefaults.height.unit]) * 1000,
-    ) / 1000;
+  const width = floorToUnit(widthPoints, imageDefaults.width.unit);
+  const height = floorToUnit(heightPoints, imageDefaults.height.unit);
 
   return {
     id: crypto.randomUUID(),
@@ -280,28 +291,45 @@ export function getImageIssues(
   const copies = Number(image.copies);
   const width = dimensionInPoints(image.width.value, image.width.unit);
   const height = dimensionInPoints(image.height.value, image.height.unit);
+  const printable = getPrintableBounds(pageSize, marginPoints);
 
   if (!Number.isInteger(copies) || copies < 1) {
     issues.push("Copy count must be a positive whole number.");
   }
   if (width <= 0) {
     issues.push("Width must be a positive number.");
-  } else if (
-    width >
-    pageSize.widthPoints - marginPoints * 2 + FIT_EPSILON_POINTS
-  ) {
+  } else if (width > printable.widthPoints + FIT_EPSILON_POINTS) {
     issues.push(`Width exceeds the printable ${pageSize.name} page width.`);
   }
   if (height <= 0) {
     issues.push("Height must be a positive number.");
-  } else if (
-    height >
-    pageSize.heightPoints - marginPoints * 2 + FIT_EPSILON_POINTS
-  ) {
+  } else if (height > printable.heightPoints + FIT_EPSILON_POINTS) {
     issues.push(`Height exceeds the printable ${pageSize.name} page height.`);
   }
 
   return issues;
+}
+
+async function embedImageFile(pdfDoc: PDFDocument, file: File) {
+  const bytes = await file.arrayBuffer();
+  return getFileMimeType(file) === PNG_MIME_TYPE
+    ? pdfDoc.embedPng(bytes)
+    : pdfDoc.embedJpg(bytes);
+}
+
+function groupPlacementsByImage(
+  placements: readonly ImagePlacement[],
+): Map<ImageItem, ImagePlacement[]> {
+  const grouped = new Map<ImageItem, ImagePlacement[]>();
+  for (const placement of placements) {
+    const group = grouped.get(placement.image);
+    if (group) {
+      group.push(placement);
+    } else {
+      grouped.set(placement.image, [placement]);
+    }
+  }
+  return grouped;
 }
 
 export async function createPdf(
@@ -310,59 +338,47 @@ export async function createPdf(
   marginPoints: number,
 ): Promise<{ blob: Blob; pageCount: number }> {
   const layout = getImageLayout(images, pageSize, marginPoints);
-  const pdf = new PDFDocument({
-    size: [pageSize.widthPoints, pageSize.heightPoints],
-    margin: 0,
-  });
-  const pdfWithOpenImage = pdf as unknown as PdfWithOpenImage;
-  const pdfOutput = toBlob(pdf);
-  let currentPageIndex = 0;
-  let generationError: unknown;
+  const pdfDoc = await PDFDocument.create();
+  const pageSizeTuple: [number, number] = [
+    pageSize.widthPoints,
+    pageSize.heightPoints,
+  ];
 
-  try {
-    let placementIndex = 0;
-    for (const image of images) {
-      const firstPlacementIndex = placementIndex;
-      while (
-        placementIndex < layout.placements.length &&
-        layout.placements[placementIndex].image === image
-      ) {
-        placementIndex += 1;
-      }
-      if (firstPlacementIndex === placementIndex) {
-        continue;
-      }
-      const fileBuffer = await image.file.arrayBuffer();
-      const embeddedImage = pdfWithOpenImage.openImage(fileBuffer);
-
-      for (
-        let index = firstPlacementIndex;
-        index < placementIndex;
-        index += 1
-      ) {
-        const placement = layout.placements[index];
-        while (currentPageIndex < placement.pageIndex) {
-          pdf.addPage({
-            size: [pageSize.widthPoints, pageSize.heightPoints],
-            margin: 0,
-          });
-          currentPageIndex += 1;
-        }
-
-        pdf.image(embeddedImage as ArrayBuffer, placement.x, placement.y, {
-          width: placement.width,
-          height: placement.height,
-        });
-      }
+  const getPage = (index: number) => {
+    while (pdfDoc.getPageCount() <= index) {
+      pdfDoc.addPage(pageSizeTuple);
     }
-  } catch (error) {
-    generationError = error;
+    return pdfDoc.getPage(index);
+  };
+
+  // Always produce at least one page, matching the previous preview behavior.
+  getPage(0);
+
+  const placementsByImage = groupPlacementsByImage(layout.placements);
+
+  for (const image of images) {
+    const placements = placementsByImage.get(image);
+    if (!placements) {
+      continue;
+    }
+
+    // Embed once per source image, then reuse for every copy placement.
+    const embeddedImage = await embedImageFile(pdfDoc, image.file);
+    for (const placement of placements) {
+      const page = getPage(placement.pageIndex);
+      page.drawImage(embeddedImage, {
+        x: placement.x,
+        // pdf-lib uses a bottom-left origin; our layout is top-left.
+        y: pageSize.heightPoints - placement.y - placement.height,
+        width: placement.width,
+        height: placement.height,
+      });
+    }
   }
 
-  pdf.end();
-  const blob = await pdfOutput;
-  if (generationError) {
-    throw generationError;
-  }
-  return { blob, pageCount: layout.pageCount };
+  const pdfBytes = await pdfDoc.save();
+  return {
+    blob: new Blob([new Uint8Array(pdfBytes)], { type: "application/pdf" }),
+    pageCount: layout.pageCount,
+  };
 }

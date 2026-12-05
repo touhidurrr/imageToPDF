@@ -31,7 +31,7 @@ Image to PDF is a static web app built by Md. Touhidur Rahman. It helps people t
 - Images are placed in the PDF in the order they appear in the list.
 
 ### Per-image layout controls
-- Width and height with unit selector: `mm`, `cm`, `in`, `px`, `pt`.
+- Width and height with unit selector: `mm`, `cm`, `in`, `px`.
 - Keep-aspect-ratio toggle (locks proportions; changing one dimension recalculates the other).
 - Copies per image (numeric input plus +/âˆ’ buttons).
 - Gap between copies, with unit selector.
@@ -64,7 +64,7 @@ Image to PDF is a static web app built by Md. Touhidur Rahman. It helps people t
 ## Tech
 
 - Bun, React, TypeScript, Tailwind CSS.
-- PDF generation uses PDFKit in the browser.
+- PDF generation uses pdf-lib in the browser.
 - Static deployment friendly (GitHub Pages).
 
 ## Links
